@@ -6,6 +6,13 @@
 /build
 local.properties
 
+# Local install packages and bench traffic captures
+*.apk
+*.aab
+*.idsig
+*.pcap
+*.pcapng
+
 # Keys
 *.jks
 *.keystore

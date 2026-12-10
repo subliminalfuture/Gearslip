@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,7 @@ private val WIRELESS_PERMISSIONS = buildList {
 @Composable
 internal fun WirelessButton() {
     val context = LocalContext.current
+    val carPlayBusy by app.seb3thehacker.gearslip.carplay.CarPlayConnection.active.collectAsState()
     var devices by remember { mutableStateOf<List<BluetoothDevice>?>(null) }
     var denied by remember { mutableStateOf(false) }
     var showWifiDialog by remember { mutableStateOf(false) }
@@ -89,6 +91,7 @@ internal fun WirelessButton() {
         ) { Text(stringResource(R.string.wireless_enable_permission)) }
     }
     Button(
+        enabled = !carPlayBusy,
         onClick = {
             val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
             if (!wifiManager.isWifiEnabled) {

@@ -1,0 +1,72 @@
+DroidCar
+Copyright (C) 2026 ezn24
+
+DroidCar is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE for the full text.
+
+DroidCar started as a fork of CarDeck (https://github.com/shaonialife/cardeck)
+and includes the wireless adapter work of https://github.com/zz85/cardeck. That
+code was released under the MIT License below; its copyright and permission
+notice are kept as the MIT License requires.
+
+The Baidu CarLife protocol code under app/src/main/java/io/github/ezn24/droidcar/carlife/ and the
+ICCOA CarLink code under app/src/main/java/io/github/ezn24/droidcar/iccoa/ (with its tests)
+are ported from FT, used under the Apache License, Version 2.0. Its NOTICE reads:
+
+    FT
+    Copyright 2026 OneAboveAll1964
+    https://github.com/OneAboveAll1964
+
+    This product includes software developed by OneAboveAll1964.
+
+    Anyone who forks, modifies or redistributes FT, in source or as an app,
+    must keep this NOTICE file and credit OneAboveAll1964 with a link to
+    https://github.com/OneAboveAll1964, as section 4 of the Apache License,
+    Version 2.0 requires.
+
+The phone user interface under app/src/main/java/io/github/ezn24/droidcar/phone/ (Jetpack Compose)
+ports components, motion specs and interaction patterns from Morphe Manager
+(https://github.com/MorpheApp/morphe-manager), licensed under the GNU General Public License,
+version 3, the same licence as DroidCar. Each ported file names its origin in its header. Morphe's
+name, logo and branding are not used (the Morphe branding is not licensed as open source).
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 lizhihua
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Android Auto
+------------
+The Android Auto Projection protocol module under aap/ and the code under
+app/src/main/java/io/github/ezn24/droidcar/aa/transport/ and .../aa/cert/ are ported from
+AARE (https://github.com/prototux/AARE), licensed under the GNU General Public License v3.0.
+The protocol buffer definitions under aap/src/main/proto/ come from aasdk
+(https://github.com/opencardev/aasdk), Copyright (C) 2018 f1x.studio (Michal Szwaj) and the
+OpenCarDev community, GPL-3.0-or-later, with AARE's changes (see aap/src/main/proto/NOTICE.md).
+
+The Car App Library host under app/src/main/java/io/github/ezn24/droidcar/carapp/ (connection,
+template renderers, app quirks) is ported from AARE as well, under the GNU General Public License
+v3.0. The vector path data in carapp/CarIcons.kt is taken from Material Symbols / Material Icons
+(https://github.com/google/material-design-icons), Copyright Google LLC, licensed under the Apache
+License, Version 2.0.

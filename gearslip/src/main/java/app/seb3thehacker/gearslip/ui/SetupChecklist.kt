@@ -294,6 +294,7 @@ private fun CertPage(
     onOpenCertSetup: () -> Unit, openAndroidAuto: () -> Unit,
 ) {
     GroupLabel(c, stringResource(R.string.setup_for_drive), first = true)
+    Text(stringResource(R.string.carplay_setup_note), color = c.onVariant, style = MaterialTheme.typography.bodyMedium)
     Step(
         c, done = hasCert, current = next == Needed.CERT,
         title = stringResource(R.string.setup_cert_title),

@@ -1231,4 +1231,15 @@
     <string name="home_app">App</string>
     <string name="status_cert_hint">If the car turned Gearslip down, set up another certificate under Connection.</string>
     <string name="status_cert_button">Certificate settings</string>
+    <string name="carplay_connect">Connect with CarPlay</string>
+    <string name="carplay_title">Wireless CarPlay</string>
+    <string name="carplay_instructions">Choose your paired stereo, then select this phone on its wireless CarPlay screen. Approve Android’s request to join the stereo’s Wi-Fi.</string>
+    <string name="carplay_phone_address">This phone’s Bluetooth address</string>
+    <string name="carplay_address_help">Find it in Android Settings → About phone → Status. Enter the phone’s Bluetooth address, not the stereo’s or its Wi-Fi address.</string>
+    <string name="carplay_bluetooth_audio">CarPlay currently carries the picture and touch input. Music and calls use Bluetooth. Steering wheel controls and audio over CarPlay are not supported yet.</string>
+    <string name="carplay_permissions">Allow Nearby devices, precise Location and local network access in Android app settings to connect with CarPlay. Keep Bluetooth, Wi-Fi and Location on.</string>
+    <string name="carplay_invalid_address">Enter this phone’s actual Bluetooth address, such as AA:BB:CC:DD:EE:FF.</string>
+    <string name="carplay_refresh">Refresh paired stereos</string>
+    <string name="carplay_projecting_detail">Gearslip is projecting through CarPlay. Audio uses Bluetooth.</string>
+    <string name="carplay_setup_note">Using a CarPlay stereo? You can skip this Android Auto certificate step. After setup, choose Connect with CarPlay on Home. CarPlay does not use an Android Auto certificate.</string>
 </resources>

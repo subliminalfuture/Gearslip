@@ -31,6 +31,8 @@ import app.seb3thehacker.gearslip.car.CarSettings
 import app.seb3thehacker.gearslip.car.CarUi
 import app.seb3thehacker.gearslip.car.Prefetch
 import app.seb3thehacker.gearslip.stats.UsageStats
+import app.seb3thehacker.gearslip.carplay.CarPlayBackend
+import app.seb3thehacker.gearslip.carplay.CarPlayConnection
 import app.seb3thehacker.gearslip.ui.GearslipApp
 import app.seb3thehacker.gearslip.ui.GearslipTheme
 import java.io.FileInputStream
@@ -57,6 +59,7 @@ class GearslipActivity : ComponentActivity(), Projection {
     /** The wireless session's socket, when the car came over Wi-Fi instead of USB. */
     private var wirelessSocket: java.net.Socket? = null
     private var runner: GearslipRunner? = null
+    private var carPlay: CarPlayBackend? = null
     private var screenProjector: ScreenProjector? = null
     private var worker: Thread? = null
 
@@ -190,6 +193,7 @@ class GearslipActivity : ComponentActivity(), Projection {
         app.seb3thehacker.gearslip.wireless.WirelessLink.sessionWaiting = { runner?.waitingForVersion == true }
         app.seb3thehacker.gearslip.wireless.WirelessLink.onGaveUp = { runOnUiThread { fallBackToCable() } }
         CableLink.connect = { runOnUiThread { connectCableByHand() } }
+        CarPlayConnection.connect = { stereo, phone -> runOnUiThread { startCarPlay(stereo, phone) } }
         app.seb3thehacker.gearslip.wireless.WirelessAuto.showApproval = { chooser, address ->
             runOnUiThread {
                 approvingCar = address
@@ -297,6 +301,7 @@ class GearslipActivity : ComponentActivity(), Projection {
         app.seb3thehacker.gearslip.wireless.WirelessLink.sessionWaiting = null
         app.seb3thehacker.gearslip.wireless.WirelessLink.onGaveUp = null
         CableLink.connect = null
+        CarPlayConnection.connect = null
         cableWait?.let(mainHandler::removeCallbacks)
         cableWait = null
         app.seb3thehacker.gearslip.wireless.WirelessAuto.showApproval = null
@@ -502,6 +507,7 @@ class GearslipActivity : ComponentActivity(), Projection {
 
     /** A known car came up over Bluetooth: connect wirelessly, unless USB or another try is already on it. */
     private fun connectToNearbyCar(address: String?) {
+        if (CarPlayConnection.active.value) return
         if (address == null) return
         if (!AppSettings.gearslipEnabled(this)) {
             GearslipLog.i("auto-connect: Gearslip is switched off - not connecting")
@@ -538,6 +544,7 @@ class GearslipActivity : ComponentActivity(), Projection {
 
     /** The wireless half of [connectToNearbyCar], also reached after the cable-first wait. */
     private fun connectWireless(address: String) {
+        if (CarPlayConnection.active.value) return
         if (descriptor != null) {
             GearslipLog.i("auto-connect: the car is on USB already - staying on USB")
             return
@@ -565,6 +572,7 @@ class GearslipActivity : ComponentActivity(), Projection {
     }
 
     private fun start(accessory: UsbAccessory) {
+        if (CarPlayConnection.active.value) return
         // A fresh ATTACHED intent means the system wants a new session, whatever state the old
         // one is in - closing first guarantees openAccessory() below never fights a descriptor
         // this same process forgot to release. The old worker thread often isn't alive by this
@@ -617,6 +625,7 @@ class GearslipActivity : ComponentActivity(), Projection {
 
     /** A wireless session: the same runner, on the socket [WirelessLink] opened to the car. */
     private fun startWireless(socket: java.net.Socket) {
+        if (CarPlayConnection.active.value) { runCatching { socket.close() }; return }
         closeAccessory("a wireless connection replaces it", stopWireless = false)
         if (!AppSettings.gearslipEnabled(this)) {
             GearslipLog.i("wireless: Gearslip is switched off - not connecting")
@@ -664,13 +673,23 @@ class GearslipActivity : ComponentActivity(), Projection {
      * Bluetooth and Wi-Fi.
      */
     private fun closeAccessory(why: String, goodbye: Boolean = true, stopWireless: Boolean = true) {
+        carPlay?.let {
+            it.stop()
+            carPlay = null
+            CarFocus.request = null
+            CarFocus.set(true)
+            CarSettings.carDisconnected()
+            onProjectionStopped()
+            SessionStatus.disconnected()
+        }
         runner?.stop(why, goodbye)
-        SessionReport.print()
+        if (runner != null) SessionReport.print()
         runCatching { descriptor?.close() }
         descriptor = null
         runCatching { wirelessSocket?.close() }
         wirelessSocket = null
-        if (stopWireless) app.seb3thehacker.gearslip.wireless.WirelessLink.stop(this)
+        // CarPlay releases its own request asynchronously; it also owns the foreground service.
+        if (stopWireless && !CarPlayConnection.active.value) app.seb3thehacker.gearslip.wireless.WirelessLink.stop(this)
         runner = null
         if (holdingLocation) {
             holdingLocation = false
@@ -679,6 +698,26 @@ class GearslipActivity : ComponentActivity(), Projection {
     }
 
     // --- Projection ---------------------------------------------------------------------
+
+    private fun startCarPlay(stereo: String, phone: String) {
+        if (!AppSettings.gearslipEnabled(this) || CarPlayConnection.active.value) return
+        cableWait?.let(mainHandler::removeCallbacks)
+        cableWait = null
+        closeAccessory("CarPlay selected")
+        CarSettings.carConnected(stereo, supportsAudio = false)
+        CarEnvironment.setVehicle("CarPlay", Insets.NONE)
+        CarFocus.request = { runOnUiThread { closeAccessory("Exit to car selected") } }
+        CarFocus.set(true)
+        CarPlayConnection.active.value = true
+        SessionStatus.connecting("Starting wireless CarPlay", SessionStatus.Backend.CARPLAY)
+        val backend = CarPlayBackend(this, stereo, phone, this) { error ->
+            closeAccessory("CarPlay connection ended")
+            SessionStatus.failed("CarPlay connection ended", error.message ?: error.javaClass.simpleName)
+        }
+        carPlay = backend
+        backend.start()
+        holdLocation()
+    }
 
     /**
      * The car opens Gearslip on the phone, since Android hands a USB car only to an activity and
@@ -703,6 +742,12 @@ class GearslipActivity : ComponentActivity(), Projection {
             CarEnvironment.frameRate = frameRate
             CarEnvironment.setDisplay(width, height, densityDpi)
             CarEnvironment.start(this)
+            screenProjector?.takeIf { carPlay != null }?.let { current ->
+                if (!current.reconnectOutput(surface, width, height, CarEnvironment.frame.value.densityDpi)) {
+                    current.stop()
+                    screenProjector = null
+                }
+            }
             showCarUi()
             if (stepAsideOnVideo) stepAside()
             app.seb3thehacker.gearslip.car.CarKeys.focusSink = { code, down ->
@@ -735,6 +780,14 @@ class GearslipActivity : ComponentActivity(), Projection {
             screenProjector = null
             surface = null
             CarEnvironment.stop()
+        }
+    }
+
+    override fun onProjectionInterrupted() {
+        runOnUiThread {
+            surface = null
+            PhoneMirror.requestStop()
+            screenProjector?.suspendOutput()
         }
     }
 }

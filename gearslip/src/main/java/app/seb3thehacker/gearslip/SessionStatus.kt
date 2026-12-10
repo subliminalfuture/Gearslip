@@ -13,9 +13,11 @@ import kotlinx.coroutines.flow.StateFlow
 object SessionStatus {
 
     enum class Phase { IDLE, CONNECTING, PROJECTING, FAILED, DISCONNECTED }
+    enum class Backend { ANDROID_AUTO, CARPLAY }
 
     /** [stuckOn] is set when connecting has gone on too long: the cable or Wi-Fi, for what to try. */
-    data class Snapshot(val phase: Phase, val headline: String, val detail: String, val stuckOn: Link? = null)
+    data class Snapshot(val phase: Phase, val headline: String, val detail: String, val stuckOn: Link? = null,
+                        val backend: Backend = Backend.ANDROID_AUTO)
 
     enum class Link { CABLE, WIRELESS }
 
@@ -29,8 +31,8 @@ object SessionStatus {
 
     val state: StateFlow<Snapshot> = flow
 
-    fun connecting(stage: String) {
-        flow.value = Snapshot(Phase.CONNECTING, "Connecting", stage)
+    fun connecting(stage: String, backend: Backend = Backend.ANDROID_AUTO) {
+        flow.value = Snapshot(Phase.CONNECTING, "Connecting", stage, backend = backend)
     }
 
     /** Still connecting after [GearslipRunner]'s patience ran out: Home says what to try. */
@@ -40,17 +42,17 @@ object SessionStatus {
     }
 
     fun projecting() {
-        flow.value = Snapshot(Phase.PROJECTING, "Projecting", "Streaming to the head unit.")
+        flow.value = Snapshot(Phase.PROJECTING, "Projecting", "Streaming to the head unit.", backend = flow.value.backend)
     }
 
     fun failed(headline: String, detail: String) {
-        flow.value = Snapshot(Phase.FAILED, headline, detail)
+        flow.value = Snapshot(Phase.FAILED, headline, detail, backend = flow.value.backend)
     }
 
     /** Keeps an earlier failure visible: a rejection is followed by a disconnect every time. */
     fun disconnected() {
         app.seb3thehacker.gearslip.wireless.WirelessAuto.driveEnded()
         if (flow.value.phase == Phase.FAILED) return
-        flow.value = Snapshot(Phase.DISCONNECTED, "Disconnected", "The head unit is no longer connected.")
+        flow.value = Snapshot(Phase.DISCONNECTED, "Disconnected", "The head unit is no longer connected.", backend = flow.value.backend)
     }
 }

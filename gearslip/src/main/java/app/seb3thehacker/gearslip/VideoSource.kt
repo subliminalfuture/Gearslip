@@ -42,6 +42,10 @@ class VideoSource(
      * it then threw away as going back in time (239 times in one drive with a SOOEMAKA).
      */
     private val paced: Boolean = false,
+    /** A transport backend must stop the connection if encoding or sending fails. */
+    private val onFailure: (Throwable) -> Unit = {},
+    /** Some encoders expose SPS/PPS only through the output format. Optional for existing AA. */
+    private val onOutputFormat: ((MediaFormat) -> Unit)? = null,
 ) {
     private val log = GearslipLog.tagged("VIDEO")
 
@@ -133,7 +137,7 @@ class VideoSource(
 
         worker = Thread {
             runCatching { pump(encoder) }
-                .onFailure { if (running) log.e("encoder loop failed", it) }
+                .onFailure { if (running) { log.e("encoder loop failed", it); onFailure(it) } }
         }.apply { name = "gearslip-encoder"; start() }
     }
 
@@ -209,6 +213,7 @@ class VideoSource(
             // instead of sleeping a fixed time: less delay on screen, fewer wakeups for the CPU.
             val wait = if (mode == Mode.SURFACE) SURFACE_TIMEOUT_US else TIMEOUT_US
             var outIndex = encoder.dequeueOutputBuffer(info, wait)
+            if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) onOutputFormat?.invoke(encoder.outputFormat)
             while (outIndex >= 0) {
                 val buffer = encoder.getOutputBuffer(outIndex)
                 if (buffer != null && info.size > 0) {

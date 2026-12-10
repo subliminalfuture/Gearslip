@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,9 +36,11 @@ import app.seb3thehacker.gearslip.R
 @Composable
 internal fun CableButton() {
     val context = LocalContext.current
+    val carPlayBusy by app.seb3thehacker.gearslip.carplay.CarPlayConnection.active.collectAsState()
     if (!remember { AppSettings.cableEnabled(context) }) return
     var nothingPlugged by remember { mutableStateOf(false) }
     FilledTonalButton(
+        enabled = !carPlayBusy,
         onClick = {
             if (CableLink.attached(context) == null) nothingPlugged = true else CableLink.connect?.invoke()
         },

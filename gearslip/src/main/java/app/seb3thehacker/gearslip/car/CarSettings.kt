@@ -461,14 +461,16 @@ private const val KEY_CLUSTER_VIDEO = "cluster_video_enabled"
     val thisCarPipes: StateFlow<Boolean> = thisCarPipesFlow
 
     /** Whether music goes through Gearslip in this car: the driver's choice, or what the car needs. */
-    val pipesNow: Boolean get() = pipeAudioFlow.value || thisCarPipesFlow.value
+    @Volatile private var linkCarriesAudio = true
+    val pipesNow: Boolean get() = linkCarriesAudio && (pipeAudioFlow.value || thisCarPipesFlow.value)
 
     /** A car connected: whether it's one that needs music through Gearslip. Null for none known. */
-    fun carConnected(carAddress: String?) {
-        thisCarPipesFlow.value = carAddress != null && carKey(carAddress) in audioCars()
+    fun carConnected(carAddress: String?, supportsAudio: Boolean = true) {
+        linkCarriesAudio = supportsAudio
+        thisCarPipesFlow.value = supportsAudio && carAddress != null && carKey(carAddress) in audioCars()
         currentCar = carAddress?.let(::carKey)
         // A car with its own sound choice gets it back; any other keeps the current one.
-        currentCar?.let { carRoutes()[it] }
+        currentCar?.takeIf { supportsAudio }?.let { carRoutes()[it] }
             ?.let { saved -> runCatching { AudioRoute.valueOf(saved) }.getOrNull() }
             ?.let { route ->
                 if (route != audioRoute(pipeAudioFlow.value, shizukuAudioFlow.value)) {
@@ -479,6 +481,7 @@ private const val KEY_CLUSTER_VIDEO = "cluster_video_enabled"
     }
 
     fun carDisconnected() {
+        linkCarriesAudio = true
         thisCarPipesFlow.value = false
         currentCar = null
     }

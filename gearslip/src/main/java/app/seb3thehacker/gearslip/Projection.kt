@@ -28,6 +28,9 @@ interface Projection {
 
     fun onProjectionStopped()
 
+    /** A recoverable link loss: discard the surface while keeping the app session alive. */
+    fun onProjectionInterrupted() { onProjectionStopped() }
+
     /**
      * The screen has been still for a moment and the encoder has sent nothing since. Draw it once
      * more, so the car gets a fresh frame (see [VideoSource]'s onStill).

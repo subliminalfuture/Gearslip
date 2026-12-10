@@ -81,6 +81,15 @@ Questions, ideas? [Join the discussion on Matrix](https://matrix.to/#/!mf0_mgBd5
 - **Settings on the phone.** Set things up before you drive. A change on either screen
   shows on both.
 
+## Experimental wireless CarPlay
+
+Gearslip also has a wireless CarPlay backend using the working standalone PoC's
+protocol implementation. Choose **Connect with CarPlay** on Home to project the
+Gearslip interface to a CarPlay stereo. Touch is not working on the tested
+receiver. Audio currently
+uses Bluetooth. See [docs/CARPLAY.md](docs/CARPLAY.md) for setup, limitations and
+validation; connection reliability and receiver compatibility remain experimental.
+
 ## Install
 
 1. Install Gearslip from [the releases page](https://github.com/twinksoftware/Gearslip/releases)

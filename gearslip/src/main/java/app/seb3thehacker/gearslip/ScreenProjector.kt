@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.SystemClock
+import android.os.Build
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.ContextThemeWrapper
@@ -53,6 +54,7 @@ class ScreenProjector(private val context: Context) {
     private var root: View? = null
     private var recomposer: Recomposer? = null
     private var recomposeScope: CoroutineScope? = null
+    private var outputSize: Triple<Int, Int, Int>? = null
 
     /** Tracks the synthetic gesture so injected MotionEvents have a coherent downTime. */
     private var downTime = 0L
@@ -96,6 +98,7 @@ class ScreenProjector(private val context: Context) {
             return
         }
         virtualDisplay = display
+        outputSize = Triple(width, height, densityDpi)
 
         val show = Presentation(context, display.display)
         val window = checkNotNull(show.window) { "presentation has no window" }
@@ -146,7 +149,9 @@ class ScreenProjector(private val context: Context) {
      * the per-app one out, so the car screen stayed in the phone's language.
      */
     private fun withAppLanguage(context: Context): Context {
-        val locales = this.context.getSystemService(LocaleManager::class.java)?.applicationLocales
+        val locales = if (Build.VERSION.SDK_INT >= 33) {
+            this.context.getSystemService(LocaleManager::class.java)?.applicationLocales
+        } else this.context.resources.configuration.locales
         if (locales == null || locales.isEmpty) return context
         val config = Configuration(context.resources.configuration).apply { setLocales(locales) }
         return ContextThemeWrapper(context, context.theme).apply { applyOverrideConfiguration(config) }
@@ -154,6 +159,19 @@ class ScreenProjector(private val context: Context) {
 
     /** The projected display's id, for placing other apps' activities on it. */
     val displayId: Int? get() = virtualDisplay?.display?.displayId
+
+    /** Keep the display, UI and hosted map alive while its network encoder is replaced. */
+    fun suspendOutput() {
+        runCatching { virtualDisplay?.surface = null }
+            .onFailure { GearslipLog.e("Could not detach interrupted projection output", it) }
+    }
+
+    fun reconnectOutput(surface: Surface, width: Int, height: Int, densityDpi: Int): Boolean {
+        val display = virtualDisplay ?: return false
+        if (outputSize != Triple(width, height, densityDpi)) return false
+        return runCatching { display.surface = surface; redraw(); true }
+            .onFailure { GearslipLog.e("Could not reattach projection output", it) }.getOrDefault(false)
+    }
 
     /**
      * Shows or hides our own Compose UI. A Presentation is a TYPE_PRESENTATION window, so it
@@ -290,6 +308,7 @@ class ScreenProjector(private val context: Context) {
         owner = null
         root = null
         virtualDisplay = null
+        outputSize = null
         downTime = 0L
     }
 

@@ -411,7 +411,8 @@ private fun StatusCard(status: SessionStatus.Snapshot, onOpenCarGroup: (CarGroup
                             else -> R.string.status_no_car
                         },
                     )
-                    SessionStatus.Phase.PROJECTING -> stringResource(R.string.status_projecting_detail)
+                    SessionStatus.Phase.PROJECTING -> stringResource(if (status.backend == SessionStatus.Backend.CARPLAY)
+                        R.string.carplay_projecting_detail else R.string.status_projecting_detail)
                     SessionStatus.Phase.DISCONNECTED -> stringResource(R.string.status_disconnected_detail)
                     SessionStatus.Phase.CONNECTING -> when (status.stuckOn) {
                         SessionStatus.Link.CABLE -> stringResource(R.string.status_stuck_cable)
@@ -435,7 +436,7 @@ private fun StatusCard(status: SessionStatus.Snapshot, onOpenCarGroup: (CarGroup
             ) { Text(stringResource(R.string.status_open_settings), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
         }
         // A car that wouldn't connect may have turned the certificate down; it's set up under Connection.
-        if (status.phase == SessionStatus.Phase.FAILED || status.stuckOn != null) {
+        if (status.backend != SessionStatus.Backend.CARPLAY && (status.phase == SessionStatus.Phase.FAILED || status.stuckOn != null)) {
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.status_cert_hint), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
@@ -448,6 +449,7 @@ private fun StatusCard(status: SessionStatus.Snapshot, onOpenCarGroup: (CarGroup
         if (!live) {
             Spacer(Modifier.height(20.dp))
             WirelessButton()
+            CarPlayButton()
             CableButton()
         }
       }

@@ -125,6 +125,7 @@ object WirelessLink {
     fun name(device: BluetoothDevice): String = device.alias ?: device.name ?: device.address
 
     fun start(context: Context, device: BluetoothDevice) {
+        if (app.seb3thehacker.gearslip.carplay.CarPlayConnection.active.value) return
         stop(context)
         val app = context.applicationContext
         WirelessAuto.driveStarted(app, device.address)
