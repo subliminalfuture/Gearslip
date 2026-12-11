@@ -1,5 +1,6 @@
 package app.seb3thehacker.gearslip.ui
 
+import app.seb3thehacker.gearslip.autocompat.AutoCompatSettings
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -93,7 +94,8 @@ private fun allowed(context: Context, vararg permissions: String) =
 
 /** Android Auto's package, when it's installed and still switched on. */
 private fun activeAndroidAuto(context: Context): String? =
-    AndroidAuto.installedPackage(context)?.takeIf { AndroidAuto.isActive(context, it) }
+    if (AutoCompatSettings.enabled(context)) null
+    else AndroidAuto.installedPackage(context)?.takeIf { AndroidAuto.isActive(context, it) }
 
 /** The steps a first drive needs, in the order the footer counts them. */
 private enum class Needed { CERT, ANDROID_AUTO, CALLS, LOCATION }
@@ -302,13 +304,17 @@ private fun CertPage(
         body = stringResource(R.string.setup_cert_body),
         action = stringResource(R.string.setup_cert_action) to onOpenCertSetup,
     )
-    Step(
-        c, done = androidAutoOff, current = next == Needed.ANDROID_AUTO,
-        title = stringResource(R.string.guide_android_auto_title).removeSuffix("."),
-        doneLine = stringResource(R.string.setup_aa_done),
-        body = stringResource(R.string.guide_android_auto_body),
-        action = stringResource(R.string.guide_open_android_auto) to openAndroidAuto,
-    )
+    if (AutoCompatSettings.enabled(LocalContext.current)) {
+        Text(stringResource(R.string.auto_compat_setup_note), style = MaterialTheme.typography.bodySmall)
+    } else {
+        Step(
+            c, done = androidAutoOff, current = next == Needed.ANDROID_AUTO,
+            title = stringResource(R.string.guide_android_auto_title).removeSuffix("."),
+            doneLine = stringResource(R.string.setup_aa_done),
+            body = stringResource(R.string.guide_android_auto_body),
+            action = stringResource(R.string.guide_open_android_auto) to openAndroidAuto,
+        )
+    }
     Spacer(Modifier.height(12.dp))
     Notice(c)
 }

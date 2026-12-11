@@ -34,4 +34,10 @@ class TouchSequenceTest {
     @Test fun `a move with nothing down starts a press`() {
         assertEquals(listOf(0, 2, 1), TouchSequence().actions(t(2, 1), t(1, 1)))
     }
+
+    @Test fun `cancel ends every finger before a new gesture is repaired`() {
+        val s = TouchSequence()
+        assertEquals(listOf(0, 5, 3, 0, 2, 1),
+            s.actions(t(0, 1), t(5, 1, 2, index = 1), t(3, 1, 2), t(2, 3), t(1, 3)))
+    }
 }

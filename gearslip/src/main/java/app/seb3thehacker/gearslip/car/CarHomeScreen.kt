@@ -146,6 +146,23 @@ fun CarHome() {
 /** The player takes one part in this many of the screen's width. */
 private const val PLAYER_SHARE = 3.6f
 
+/** Reuses the Home player beside the AA preview; no extra app host or navigation stack. */
+@Composable
+internal fun AutoCompatMediaPanel() {
+    val now by CarServices.media.now.collectAsStateWithLifecycle()
+    if (now.isActive) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (maxHeight < 360.dp) CoverPlayer(now, Modifier.fillMaxSize())
+            else DockedPlayer(now, Modifier.fillMaxSize())
+        }
+    } else {
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.auto_compat_media_empty), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
 /** Narrow enough to leave the map most of a small screen; on a wide one the map gets the extra room. */
 private val PLAYER_MIN_WIDTH = 240.dp
 private val PLAYER_MAX_WIDTH = 340.dp

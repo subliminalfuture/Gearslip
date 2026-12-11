@@ -185,6 +185,8 @@
         </provider>
 
 
+        <activity android:name=".autocompat.AutoCompatActivity" android:exported="false" />
+
         <!--
           singleTop: the head unit can re-attach while we are already foregrounded, which
           arrives via onNewIntent rather than a fresh instance.

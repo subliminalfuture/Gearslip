@@ -22,7 +22,7 @@ internal object InputProtocol {
     ): Touch? {
         val fields = Wire.fields(body)
         val action = Wire.varint(fields, 3)?.toInt() ?: 0
-        if (action !in setOf(0, 1, 2, 5, 6)) return null
+        if (action !in setOf(0, 1, 2, 3, 5, 6)) return null
         val pointers = Wire.allBytes(fields, 1)
         if (pointers.isEmpty() || pointers.size > 32) return null
         val actionIndex = Wire.varint(fields, 2)?.toInt() ?: 0

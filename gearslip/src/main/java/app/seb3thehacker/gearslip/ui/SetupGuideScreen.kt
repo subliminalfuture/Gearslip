@@ -1,5 +1,6 @@
 package app.seb3thehacker.gearslip.ui
 
+import app.seb3thehacker.gearslip.autocompat.AutoCompatSettings
 import androidx.compose.ui.res.stringResource
 import app.seb3thehacker.gearslip.R
 import app.seb3thehacker.gearslip.speech.SpeechModels
@@ -270,7 +271,7 @@ private fun pages(context: Context, onRequestCallScreening: () -> Unit): List<Gu
     // --- Android Auto ------------------------------------------------------------------
     val androidAutoPackage = AndroidAuto.installedPackage(context)
         ?.takeIf { AndroidAuto.isActive(context, it) }
-    if (androidAutoPackage != null) {
+    if (androidAutoPackage != null && !AutoCompatSettings.enabled(context)) {
         add(
             GuidePage(
                 title = context.getString(R.string.guide_android_auto_title),

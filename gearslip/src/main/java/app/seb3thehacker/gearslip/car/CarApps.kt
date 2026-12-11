@@ -1,5 +1,6 @@
 package app.seb3thehacker.gearslip.car
 
+import app.seb3thehacker.gearslip.autocompat.AutoCompatScreen
 import androidx.annotation.StringRes
 import app.seb3thehacker.gearslip.R
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,12 @@ class CarApp(
 object CarApps {
 
     val all: List<CarApp> = listOf(
+        CarApp("android-auto-compat", "Android Auto preview", R.string.auto_compat_title, Icons.Filled.Share) {
+            val navigator = LocalCarNavigator.current
+            AutoCompatScreen(onReturn = navigator::home,
+                onFullscreenChange = { if (it) CarFullscreen.enter() else CarFullscreen.exit() },
+                sidePanelContent = { AutoCompatMediaPanel() })
+        },
         CarApp("web", "Browser", R.string.app_browser, Icons.Filled.Search) {
             WebApp(content = ProjectedContent.resolve(LocalContext.current))
         },

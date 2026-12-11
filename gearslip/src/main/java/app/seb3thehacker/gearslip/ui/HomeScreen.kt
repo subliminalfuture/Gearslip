@@ -1,5 +1,7 @@
 package app.seb3thehacker.gearslip.ui
 
+import androidx.compose.material3.OutlinedButton
+import app.seb3thehacker.gearslip.autocompat.AutoCompatActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.res.stringResource
@@ -451,6 +453,10 @@ private fun StatusCard(status: SessionStatus.Snapshot, onOpenCarGroup: (CarGroup
             WirelessButton()
             CarPlayButton()
             CableButton()
+            OutlinedButton(
+                onClick = { context.startActivity(Intent(context, AutoCompatActivity::class.java)) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.auto_compat_title)) }
         }
       }
     }

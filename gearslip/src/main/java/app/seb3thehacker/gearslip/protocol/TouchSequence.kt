@@ -41,7 +41,7 @@ internal class TouchSequence {
             DOWN -> { down.clear(); down += touch.points.map { it.id } }
             POINTER_DOWN -> down += id
             POINTER_UP -> down -= id
-            UP -> down.clear()
+            UP, CANCEL -> down.clear()
         }
     }
 
@@ -49,6 +49,7 @@ internal class TouchSequence {
         const val DOWN = 0
         const val UP = 1
         const val MOVE = 2
+        const val CANCEL = 3
         const val POINTER_DOWN = 5
         const val POINTER_UP = 6
     }

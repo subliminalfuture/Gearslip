@@ -81,6 +81,14 @@ Questions, ideas? [Join the discussion on Matrix](https://matrix.to/#/!mf0_mgBd5
 - **Settings on the phone.** Set things up before you drive. A change on either screen
   shows on both.
 
+## Experimental Android Auto compatibility preview
+
+An optional [Android Auto compatibility preview](docs/ANDROID_AUTO_COMPAT.md)
+also receives the phone's installed Android Auto into a Gearslip-owned view.
+It requires manual developer-server setup. Handset testing has confirmed the AA
+view renders. Full-screen and AA/media split layouts are available; gesture,
+navigation/audio and car-session coexistence testing remains experimental.
+
 ## Experimental wireless CarPlay
 
 Gearslip also has a wireless CarPlay backend using the working standalone PoC's

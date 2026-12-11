@@ -15,8 +15,8 @@ import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLException
 import javax.net.ssl.X509ExtendedTrustManager
 
-/** TLS server for projection. Handshake records travel in control message 3, not a TLS socket. */
-class PhoneTls(keyStore: KeyStore, password: CharArray) {
+/** Projection TLS, server by default; the localhost compatibility receiver uses client mode. */
+class PhoneTls(keyStore: KeyStore, password: CharArray, private val clientMode: Boolean = false) {
     private val log = GearslipLog.tagged("TLS")
 
     private val engine: SSLEngine
@@ -43,11 +43,11 @@ class PhoneTls(keyStore: KeyStore, password: CharArray) {
         }
 
         engine = context.createSSLEngine().apply {
-            useClientMode = false
+            useClientMode = clientMode
             // want, not need: we ask the head unit for its certificate so the run also tells
             // us what real units present, but we never make the session depend on getting one.
             // Homemade head units may have none.
-            wantClientAuth = true
+            if (!clientMode) wantClientAuth = true
             enabledProtocols = arrayOf("TLSv1.2") // aasdk pins TLS 1.2
         }
         engine.beginHandshake()
@@ -168,7 +168,8 @@ class PhoneTls(keyStore: KeyStore, password: CharArray) {
     private fun describeSession() {
         val session = engine.session
         log.i("TLS handshake COMPLETE - protocol=${session.protocol} cipher=${session.cipherSuite}")
-        SessionReport.tls(session.protocol, session.cipherSuite)
+        // A nested local receiver must not overwrite the physical head-unit session's report.
+        if (!clientMode) SessionReport.tls(session.protocol, session.cipherSuite)
         try {
             val peers = session.peerCertificates
             log.i("head unit presented ${peers.size} certificate(s):")

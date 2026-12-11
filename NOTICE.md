@@ -19,3 +19,13 @@ upstream notices/licenses are retained under
 `carplay/src/main/assets/licenses/carplay/` and packaged in the APK.
 These components retain their respective licenses; they are not covered by
 Gearslip's separate commercial licensing offer.
+
+## Android Auto compatibility preview
+
+The optional localhost receiver adapts AGPL-3.0 protocol behavior from
+[Open Headunit](https://github.com/andreknieriem/open-headunit), revision
+`35647e238c65b53994e16442097642355ebc9803`. The upstream license and Michael Reid
+notice are retained in `gearslip/src/main/assets/licenses/android-auto-receiver/`
+and packaged in the APK. These contributions retain their licenses and are
+outside Gearslip's separate commercial licensing offer. Google's Android Auto
+application is installed separately and is not included in this source tree.

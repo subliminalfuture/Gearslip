@@ -18,6 +18,14 @@ class InputProtocolTest {
         assertEquals(100f, touch.points[1].x)
     }
 
+    @Test fun `cancel preserves all active pointers so a relayed pinch cannot remain stuck`() {
+        val body = pointer(7) + pointer(3) + Protobuf.varintField(3, 3)
+        val touch = requireNotNull(InputProtocol.touch(body, 800 to 480))
+        assertEquals(3, touch.action)
+        assertEquals(listOf(7, 3), touch.points.map { it.id })
+        assertNull(InputProtocol.touch(pointer(7) + Protobuf.varintField(3, 4), null))
+    }
+
     @Test fun `invalid pointer index is rejected instead of targeting a different finger`() {
         assertNull(InputProtocol.touch(pointer(0) + Protobuf.varintField(2, 1), null))
         assertNull(InputProtocol.touch(pointer(0) + Protobuf.varintField(2, -1), null))
